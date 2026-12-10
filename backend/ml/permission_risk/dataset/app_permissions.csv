@@ -1,0 +1,21 @@
+app_name,camera,microphone,location,contacts,sms,storage,internet,risk_level
+Camera Editor,1,0,0,0,0,1,1,Low
+Calculator,0,0,0,0,0,0,0,Low
+Flashlight,0,0,0,0,0,0,0,Low
+Music Player,0,1,0,0,0,1,1,Low
+Weather App,0,0,1,0,0,0,1,Low
+Navigation App,0,0,1,0,0,0,1,Medium
+Video Calling App,1,1,0,0,0,1,1,Medium
+Shopping App,0,0,1,1,0,1,1,Medium
+Social Media App,1,1,1,1,0,1,1,Medium
+Fitness Tracker,0,0,1,0,0,1,1,Medium
+Messaging App,1,1,0,1,0,1,1,Medium
+Banking App,0,0,0,0,0,1,1,Low
+Unknown Utility App,1,1,1,1,1,1,1,High
+Unknown SMS App,0,0,1,1,1,1,1,High
+Unknown Tracking App,0,1,1,1,0,1,1,High
+Unknown Recorder,1,1,1,0,1,1,1,High
+Unknown Social App,1,1,1,1,1,1,1,High
+Unknown File App,1,0,1,1,1,1,1,High
+Unknown Service App,1,1,1,1,1,0,1,High
+Unknown Monitoring App,1,1,1,1,0,1,1,High
