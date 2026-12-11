@@ -131,6 +131,10 @@ const [wifiResult, setWifiResult] = useState<any>(null)
 const [wifiError, setWifiError] = useState('')
 const [wifiScanning, setWifiScanning] = useState(false)
 
+const [riskResult, setRiskResult] = useState<any>(null)
+const [riskError, setRiskError] = useState('')
+const [riskScanning, setRiskScanning] = useState(false)
+
 const checkDataBreach = async () => {
   if (!breachEmail.trim()) {
     setBreachError('Please enter an email address.')
@@ -188,6 +192,32 @@ const assessWifi = async () => {
     )
   } finally {
     setWifiScanning(false)
+  }
+}
+
+const assessOverallRisk = async () => {
+  setRiskScanning(true)
+  setRiskError('')
+  setRiskResult(null)
+
+  try {
+    const response = await api.post('security-risk-assessment/', {
+      phishing: phishingResult,
+      permissions: permissionResult,
+      anomaly: anomalyResult,
+      password: passwordResult,
+      breach: breachResult,
+      wifi: wifiResult,
+    })
+
+    setRiskResult(response.data)
+  } catch (error: any) {
+    setRiskError(
+      error.response?.data?.error ||
+      'Unable to calculate the overall security risk.'
+    )
+  } finally {
+    setRiskScanning(false)
   }
 }
 
@@ -695,6 +725,151 @@ const checkPasswordStrength = () => {
               </div>
             )}
           </section>
+
+
+{/* Overall Security Risk Assessment */}
+<section className="mx-5 mt-6 rounded-2xl border border-cyan-400/20 bg-[#0c1424] p-6 md:mx-8">
+  <div className="mb-5 flex items-center gap-3">
+    <div className="rounded-xl bg-cyan-400/10 p-3 text-cyan-300">
+      <ShieldCheck size={25} />
+    </div>
+    <div>
+      <h3 className="text-lg font-semibold">
+        Overall Security Risk Assessment
+      </h3>
+      <p className="text-sm text-slate-400">
+        Combine the results of six security modules into one risk assessment.
+      </p>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    onClick={assessOverallRisk}
+    disabled={riskScanning}
+    className="rounded-xl bg-cyan-400 px-6 py-3 font-semibold text-slate-950 hover:bg-cyan-300 disabled:opacity-50"
+  >
+    {riskScanning ? 'Calculating Risk...' : 'Calculate Overall Security Risk'}
+  </button>
+
+  {riskError && (
+    <p className="mt-4 text-sm text-red-400">{riskError}</p>
+  )}
+
+  {riskResult && (
+    <div className="mt-6 rounded-xl border border-white/10 bg-[#080b14] p-5">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h4 className="text-lg font-bold text-cyan-300">
+            Security Risk Score
+          </h4>
+          <p className="mt-1 text-sm text-slate-400">
+            Combined assessment result
+          </p>
+        </div>
+
+        <div className="text-right">
+          <p className="text-4xl font-bold text-white">
+            {riskResult.overall_risk_score}/100
+          </p>
+          <p className={`mt-1 font-semibold ${
+            riskResult.risk_level === 'Low'
+              ? 'text-green-400'
+              : riskResult.risk_level === 'Moderate'
+              ? 'text-yellow-400'
+              : riskResult.risk_level === 'High'
+              ? 'text-orange-400'
+              : 'text-red-400'
+          }`}>
+            {riskResult.risk_level} Risk
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-5 h-3 overflow-hidden rounded-full bg-slate-800">
+        <div
+          className="h-full rounded-full bg-cyan-400 transition-all duration-700"
+          style={{
+            width: `${riskResult.overall_risk_score}%`
+          }}
+        />
+      </div>
+
+      <h5 className="mt-6 font-semibold text-slate-200">
+        Module-wise Risk Contributions
+      </h5>
+
+      <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {Object.entries(riskResult.module_scores || {}).map(
+          ([module, score]) => (
+            <div
+              key={module}
+              className="rounded-xl border border-white/10 bg-[#0c1424] p-4"
+            >
+              <p className="text-sm capitalize text-slate-400">
+                {module.replace('_', ' ')}
+              </p>
+              <p className="mt-2 text-xl font-bold text-cyan-300">
+                {score as number} points
+              </p>
+            </div>
+          )
+        )}
+      </div>
+
+      <h5 className="mt-6 font-semibold text-slate-200">
+        Security Observations
+      </h5>
+
+      {riskResult.observations?.length > 0 ? (
+        <ul className="mt-3 space-y-2">
+          {riskResult.observations.map(
+            (item: string, index: number) => (
+              <li key={index} className="text-sm text-slate-400">
+                • {item}
+              </li>
+            )
+          )}
+        </ul>
+      ) : (
+        <p className="mt-2 text-sm text-green-400">
+          No issues were reported by the supplied module results.
+        </p>
+      )}
+
+      <h5 className="mt-6 font-semibold text-slate-200">
+        Recommendations
+      </h5>
+
+      {riskResult.recommendations?.length > 0 ? (
+        <ul className="mt-3 space-y-2">
+          {riskResult.recommendations.map(
+            (item: string, index: number) => (
+              <li key={index} className="text-sm text-slate-400">
+                • {item}
+              </li>
+            )
+          )}
+        </ul>
+      ) : (
+        <p className="mt-2 text-sm text-slate-400">
+          Continue following good security practices.
+        </p>
+      )}
+
+      <p className="mt-5 text-xs text-slate-500">
+        {riskResult.note}
+      </p>
+    </div>
+  )}
+
+  <p className="mt-4 text-xs text-slate-500">
+    This assessment combines available module results. Run the individual
+    scanners first for a more meaningful combined score. It does not directly
+    scan or verify the physical smartphone.
+  </p>
+</section>
+
 
 
 {/* Password Strength Checker */}

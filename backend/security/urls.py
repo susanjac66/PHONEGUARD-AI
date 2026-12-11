@@ -33,4 +33,9 @@ urlpatterns = [
         views.wifi_security_assessment,
         name='wifi_security_assessment'
     ),
+    path(
+    'security-risk-assessment/',
+    views.security_risk_assessment,
+    name='security_risk_assessment'
+),
 ]
