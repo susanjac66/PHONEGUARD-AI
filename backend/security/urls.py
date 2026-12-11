@@ -37,5 +37,11 @@ urlpatterns = [
     'security-risk-assessment/',
     views.security_risk_assessment,
     name='security_risk_assessment'
+    ),
+    path(
+    'threat-monitoring/',
+    views.threat_monitoring,
+    name='threat_monitoring'
 ),
+
 ]

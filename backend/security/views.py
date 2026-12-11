@@ -9,6 +9,7 @@ from ml.anomaly_detection.predict import detect_anomaly
 
 from .wifi_security import assess_wifi_security
 from .risk_scoring import calculate_security_risk
+from .threat_monitoring import generate_security_alerts
 
 @api_view(['GET'])
 def health_check(request):
@@ -182,6 +183,20 @@ def security_risk_assessment(request):
 
     try:
         result = calculate_security_risk(scan_results)
+        return Response(result, status=status.HTTP_200_OK)
+
+    except (TypeError, ValueError) as error:
+        return Response(
+            {"error": str(error)},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+@api_view(['POST'])
+def threat_monitoring(request):
+    scan_results = request.data
+
+    try:
+        result = generate_security_alerts(scan_results)
         return Response(result, status=status.HTTP_200_OK)
 
     except (TypeError, ValueError) as error:

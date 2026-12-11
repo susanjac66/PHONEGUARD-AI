@@ -135,6 +135,10 @@ const [riskResult, setRiskResult] = useState<any>(null)
 const [riskError, setRiskError] = useState('')
 const [riskScanning, setRiskScanning] = useState(false)
 
+const [threatAlerts, setThreatAlerts] = useState<any>(null)
+const [threatError, setThreatError] = useState('')
+const [threatScanning, setThreatScanning] = useState(false)
+
 const checkDataBreach = async () => {
   if (!breachEmail.trim()) {
     setBreachError('Please enter an email address.')
@@ -220,6 +224,34 @@ const assessOverallRisk = async () => {
     setRiskScanning(false)
   }
 }
+
+
+const generateThreatAlerts = async () => {
+  setThreatScanning(true)
+  setThreatError('')
+  setThreatAlerts(null)
+
+  try {
+    const response = await api.post('threat-monitoring/', {
+      phishing: phishingResult,
+      permissions: permissionResult,
+      anomaly: anomalyResult,
+      password: passwordResult,
+      breach: breachResult,
+      wifi: wifiResult,
+    })
+
+    setThreatAlerts(response.data)
+  } catch (error: any) {
+    setThreatError(
+      error.response?.data?.error ||
+      'Unable to generate security alerts.'
+    )
+  } finally {
+    setThreatScanning(false)
+  }
+}
+
 
 
 const checkPasswordStrength = () => {
@@ -546,6 +578,7 @@ const checkPasswordStrength = () => {
                     className="h-4 w-4 accent-purple-400"
                   />
                   {permission}
+
                 </label>
               ))}
             </div>
@@ -870,6 +903,138 @@ const checkPasswordStrength = () => {
   </p>
 </section>
 
+
+{/* Threat Monitoring and Alerts */}
+<section className="mx-5 mt-6 rounded-2xl border border-red-400/20 bg-[#0c1424] p-6 md:mx-8">
+
+  <div className="mb-5 flex items-center gap-3">
+    <div className="rounded-xl bg-red-400/10 p-3 text-red-300">
+      <ShieldAlert size={25} />
+    </div>
+
+    <div>
+      <h3 className="text-lg font-semibold">
+        Threat Monitoring & Alerts
+      </h3>
+      <p className="text-sm text-slate-400">
+        Monitor submitted scanner results and generate security alerts.
+      </p>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    onClick={generateThreatAlerts}
+    disabled={threatScanning}
+    className="rounded-xl bg-red-400 px-6 py-3 font-semibold text-slate-950 hover:bg-red-300 disabled:opacity-50"
+  >
+    {threatScanning ? 'Generating Alerts...' : 'Generate Security Alerts'}
+  </button>
+
+  {threatError && (
+    <p className="mt-4 text-sm text-red-400">
+      {threatError}
+    </p>
+  )}
+
+  {threatAlerts && (
+    <div className="mt-6 rounded-xl border border-white/10 bg-[#080b14] p-5">
+
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h4 className="text-lg font-bold text-red-300">
+            Security Alert Summary
+          </h4>
+          <p className="mt-1 text-sm text-slate-400">
+            Generated security notifications
+          </p>
+        </div>
+
+        <div className="text-right">
+          <p className="text-4xl font-bold text-white">
+            {threatAlerts.alert_count}
+          </p>
+          <p className="text-sm text-slate-400">
+            Total Alerts
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-5 rounded-xl border border-white/10 bg-[#0c1424] p-4">
+        <p className="text-sm text-slate-400">
+          Monitoring Status
+        </p>
+        <p className={`mt-1 font-semibold ${
+          threatAlerts.alert_count > 0
+            ? 'text-red-400'
+            : 'text-green-400'
+        }`}>
+          {threatAlerts.monitoring_status}
+        </p>
+      </div>
+
+      <h5 className="mt-6 font-semibold text-slate-200">
+        Detected Security Threats
+      </h5>
+
+      {threatAlerts.alerts?.length > 0 ? (
+        <div className="mt-4 space-y-4">
+          {threatAlerts.alerts.map((alert: any) => (
+            <div
+              key={alert.alert_id}
+              className="rounded-xl border border-white/10 bg-[#0c1424] p-4"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h6 className="font-semibold text-white">
+                  {alert.title}
+                </h6>
+
+                <span className={`rounded-full px-3 py-1 text-xs font-bold ${
+                  alert.severity === 'Critical'
+                    ? 'bg-red-500/15 text-red-400'
+                    : alert.severity === 'High'
+                    ? 'bg-orange-500/15 text-orange-400'
+                    : 'bg-yellow-500/15 text-yellow-400'
+                }`}>
+                  {alert.severity}
+                </span>
+              </div>
+
+              <p className="mt-2 text-xs text-cyan-300">
+                {alert.module}
+              </p>
+
+              <p className="mt-3 text-sm text-slate-400">
+                {alert.description}
+              </p>
+
+              <div className="mt-4 rounded-lg bg-white/5 p-3">
+                <p className="text-xs font-semibold text-cyan-300">
+                  Recommended Action
+                </p>
+                <p className="mt-1 text-sm text-slate-300">
+                  {alert.recommendation}
+                </p>
+              </div>
+
+              <p className="mt-3 text-xs text-slate-500">
+                {new Date(alert.timestamp).toLocaleString()}
+              </p>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="mt-3 text-sm text-green-400">
+          No security alerts generated from the submitted scan results.
+        </p>
+      )}
+
+      <p className="mt-5 text-xs text-slate-500">
+        {threatAlerts.note}
+      </p>
+    </div>
+  )}
+</section>
 
 
 {/* Password Strength Checker */}
