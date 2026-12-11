@@ -1,9 +1,29 @@
+# Python
 venv/
 __pycache__/
 *.py[cod]
-.env
-**/.env
 *.log
-.vscode/
+
+# Environment variables and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Django
 backend/db.sqlite3
+
+# Frontend dependencies and builds
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Editor settings
+.vscode/
+
+# Datasets
 backend/ml/phishing_detection/dataset/*.csv
+
+# Temporary development files
+frontend/insert_anomaly.py
+frontend/src/*.backup

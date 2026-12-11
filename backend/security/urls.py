@@ -21,4 +21,16 @@ urlpatterns = [
         views.anomaly_detection,
         name='anomaly_detection'
     ),
+
+    path(
+        'data-breach-check/',
+        views.data_breach_check,
+        name='data_breach_check'
+    ),
+
+    path(
+        'wifi-security-assessment/',
+        views.wifi_security_assessment,
+        name='wifi_security_assessment'
+    ),
 ]
