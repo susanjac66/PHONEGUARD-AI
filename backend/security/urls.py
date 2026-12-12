@@ -42,6 +42,16 @@ urlpatterns = [
     'threat-monitoring/',
     views.threat_monitoring,
     name='threat_monitoring'
-),
+   ),
+   path(
+    'simulation-scenarios/',
+    views.simulation_scenarios,
+    name='simulation_scenarios'
+   ),
+   path(
+    'submit-simulation-answer/',
+    views.submit_simulation_answer,
+    name='submit_simulation_answer'
+   ),
 
 ]

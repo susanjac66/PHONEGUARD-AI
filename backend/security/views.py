@@ -11,6 +11,11 @@ from .wifi_security import assess_wifi_security
 from .risk_scoring import calculate_security_risk
 from .threat_monitoring import generate_security_alerts
 
+from .simulation_lab import (
+    get_simulation_scenarios,
+    evaluate_simulation
+)
+
 @api_view(['GET'])
 def health_check(request):
 
@@ -204,3 +209,39 @@ def threat_monitoring(request):
             {"error": str(error)},
             status=status.HTTP_400_BAD_REQUEST
         )
+
+
+@api_view(['GET'])
+def simulation_scenarios(request):
+    """
+    Get all cybersecurity simulation scenarios.
+    """
+    result = get_simulation_scenarios()
+    return Response(result, status=status.HTTP_200_OK)
+
+
+@api_view(['POST'])
+def submit_simulation_answer(request):
+    """
+    Evaluate the user's selected simulation answer.
+    """
+    scenario_id = request.data.get('scenario_id')
+    selected_answer = request.data.get('selected_answer')
+
+    try:
+        result = evaluate_simulation(
+            scenario_id,
+            selected_answer
+        )
+
+        return Response(
+            result,
+            status=status.HTTP_200_OK
+        )
+
+    except ValueError as error:
+        return Response(
+            {"error": str(error)},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+

@@ -139,6 +139,13 @@ const [threatAlerts, setThreatAlerts] = useState<any>(null)
 const [threatError, setThreatError] = useState('')
 const [threatScanning, setThreatScanning] = useState(false)
 
+const [simulationScenarios, setSimulationScenarios] = useState<any[]>([])
+const [selectedScenario, setSelectedScenario] = useState<any>(null)
+const [selectedAnswer, setSelectedAnswer] = useState('')
+const [simulationResult, setSimulationResult] = useState<any>(null)
+const [simulationError, setSimulationError] = useState('')
+const [simulationLoading, setSimulationLoading] = useState(false)
+
 const checkDataBreach = async () => {
   if (!breachEmail.trim()) {
     setBreachError('Please enter an email address.')
@@ -252,6 +259,52 @@ const generateThreatAlerts = async () => {
   }
 }
 
+
+const loadSimulationScenarios = async () => {
+  setSimulationLoading(true)
+  setSimulationError('')
+  setSimulationResult(null)
+  setSelectedScenario(null)
+  setSelectedAnswer('')
+
+  try {
+    const response = await api.get('simulation-scenarios/')
+    setSimulationScenarios(response.data.scenarios)
+  } catch (error: any) {
+    setSimulationError(
+      error.response?.data?.error ||
+      'Unable to load simulation scenarios. Please try again.'
+    )
+  } finally {
+    setSimulationLoading(false)
+  }
+}
+
+const submitSimulationAnswer = async () => {
+  if (!selectedScenario || !selectedAnswer) {
+    setSimulationError('Please select an answer first.')
+    return
+  }
+
+  setSimulationLoading(true)
+  setSimulationError('')
+
+  try {
+    const response = await api.post('submit-simulation-answer/', {
+      scenario_id: selectedScenario.id,
+      selected_answer: selectedAnswer
+    })
+
+    setSimulationResult(response.data)
+  } catch (error: any) {
+    setSimulationError(
+      error.response?.data?.error ||
+      'Unable to submit your answer. Please try again.'
+    )
+  } finally {
+    setSimulationLoading(false)
+  }
+}
 
 
 const checkPasswordStrength = () => {
@@ -1037,8 +1090,234 @@ const checkPasswordStrength = () => {
 </section>
 
 
-{/* Password Strength Checker */}
-<section className="mx-5 mt-6 rounded-2xl border border-purple-400/20 bg-[#0c1424] p-6 md:mx-8">
+{/* Cybersecurity Simulation Lab */}
+<section className="mx-5 mt-6 rounded-2xl border border-cyan-400/20 bg-[#0c1424] p-6 md:mx-8">
+
+  <div className="mb-6 flex flex-wrap items-center gap-3">
+    <div className="rounded-xl bg-cyan-400/10 p-3 text-cyan-300">
+      <Shield size={25} />
+    </div>
+
+    <div>
+      <h3 className="text-lg font-semibold text-white">
+        Cybersecurity Simulation Lab
+      </h3>
+      <p className="text-sm text-slate-400">
+        Test your cybersecurity knowledge through interactive threat scenarios.
+      </p>
+    </div>
+  </div>
+
+  <div className="mb-6 rounded-xl border border-cyan-400/20 bg-cyan-400/5 p-4">
+    <p className="text-sm text-cyan-300 font-semibold">
+      SECURITY TRAINING MODULE
+    </p>
+    <p className="mt-2 text-sm text-slate-300">
+      Explore simulated cybersecurity situations, identify potential threats,
+      and learn how to respond safely.
+    </p>
+    <p className="mt-2 text-xs text-slate-500">
+      Educational simulations only. No real cyberattacks are performed.
+    </p>
+  </div>
+
+  <button
+    type="button"
+    onClick={loadSimulationScenarios}
+    disabled={simulationLoading}
+    className="rounded-xl bg-cyan-400 px-6 py-3 font-semibold text-slate-950 hover:bg-cyan-300 disabled:opacity-50"
+  >
+    {simulationLoading ? 'Loading Scenarios...' : 'Explore Simulations'}
+  </button>
+
+  {simulationError && (
+    <p className="mt-4 text-sm text-red-400">
+      {simulationError}
+    </p>
+  )}
+
+  {simulationScenarios.length > 0 && (
+    <div className="mt-6 grid gap-4 md:grid-cols-2">
+
+      {simulationScenarios.map((scenario: any) => (
+        <button
+          key={scenario.id}
+          type="button"
+          onClick={() => {
+            setSelectedScenario(scenario)
+            setSelectedAnswer('')
+            setSimulationResult(null)
+            setSimulationError('')
+          }}
+          className={`rounded-xl border p-5 text-left transition ${
+            selectedScenario?.id === scenario.id
+              ? 'border-cyan-400 bg-cyan-400/10'
+              : 'border-white/10 bg-[#080b14] hover:border-cyan-400/50'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
+              {scenario.category}
+            </span>
+            <span className="rounded-full bg-white/5 px-3 py-1 text-xs text-slate-400">
+              {scenario.difficulty}
+            </span>
+          </div>
+
+          <h4 className="mt-4 font-semibold text-white">
+            {scenario.title}
+          </h4>
+
+          <p className="mt-2 text-sm text-slate-400">
+            {scenario.description}
+          </p>
+
+          <p className="mt-4 text-sm font-semibold text-cyan-300">
+            {selectedScenario?.id === scenario.id
+              ? 'Scenario Selected'
+              : 'Start Simulation →'}
+          </p>
+        </button>
+      ))}
+
+    </div>
+  )}
+
+  {selectedScenario && (
+    <div className="mt-6 rounded-xl border border-cyan-400/20 bg-[#080b14] p-5">
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
+            Active Simulation
+          </p>
+          <h4 className="mt-2 text-lg font-bold text-white">
+            {selectedScenario.title}
+          </h4>
+        </div>
+
+        <span className="rounded-full bg-cyan-400/10 px-3 py-1 text-xs text-cyan-300">
+          {selectedScenario.difficulty}
+        </span>
+      </div>
+
+      <div className="mt-5 rounded-xl bg-white/5 p-4">
+        <p className="text-sm text-slate-400">
+          Scenario
+        </p>
+        <p className="mt-2 text-sm text-slate-200">
+          {selectedScenario.description}
+        </p>
+      </div>
+
+      <h5 className="mt-6 font-semibold text-white">
+        {selectedScenario.question}
+      </h5>
+
+      <div className="mt-4 space-y-3">
+        {selectedScenario.options.map((option: any) => (
+          <button
+            key={option.id}
+            type="button"
+            disabled={!!simulationResult || simulationLoading}
+            onClick={() => setSelectedAnswer(option.id)}
+            className={`w-full rounded-xl border p-4 text-left text-sm transition ${
+              selectedAnswer === option.id
+                ? 'border-cyan-400 bg-cyan-400/10 text-cyan-200'
+                : 'border-white/10 bg-[#0c1424] text-slate-300 hover:border-cyan-400/40'
+            } disabled:cursor-not-allowed`}
+          >
+            <span className="mr-3 font-bold text-cyan-300">
+              {option.id}.
+            </span>
+            {option.text}
+          </button>
+        ))}
+      </div>
+
+      {!simulationResult && (
+        <button
+          type="button"
+          onClick={submitSimulationAnswer}
+          disabled={!selectedAnswer || simulationLoading}
+          className="mt-6 rounded-xl bg-cyan-400 px-6 py-3 font-semibold text-slate-950 hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {simulationLoading ? 'Evaluating Answer...' : 'Submit Answer'}
+        </button>
+      )}
+
+      {simulationResult && (
+        <div className={`mt-6 rounded-xl border p-5 ${
+          simulationResult.is_correct
+            ? 'border-green-400/30 bg-green-400/5'
+            : 'border-red-400/30 bg-red-400/5'
+        }`}>
+
+          <h5 className={`text-lg font-bold ${
+            simulationResult.is_correct
+              ? 'text-green-400'
+              : 'text-red-400'
+          }`}>
+            {simulationResult.message}
+          </h5>
+
+          <p className="mt-3 text-sm text-slate-300">
+            Your answer: {simulationResult.selected_answer}
+          </p>
+
+          <p className="mt-1 text-sm text-slate-300">
+            Correct answer: {simulationResult.correct_answer}
+          </p>
+
+          <div className="mt-4 rounded-lg bg-white/5 p-4">
+            <p className="font-semibold text-cyan-300">
+              Learning Explanation
+            </p>
+            <p className="mt-2 text-sm text-slate-300">
+              {simulationResult.explanation}
+            </p>
+          </div>
+
+          <div className="mt-4 rounded-lg bg-white/5 p-4">
+            <p className="font-semibold text-green-300">
+              Security Recommendation
+            </p>
+            <p className="mt-2 text-sm text-slate-300">
+              {simulationResult.safety_tip}
+            </p>
+          </div>
+
+          <p className="mt-4 text-2xl font-bold text-white">
+            {simulationResult.score} / 1
+            <span className="ml-2 text-sm font-normal text-slate-400">
+              Simulation Score
+            </span>
+          </p>
+
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedScenario(null)
+              setSelectedAnswer('')
+              setSimulationResult(null)
+              setSimulationError('')
+            }}
+            className="mt-5 rounded-xl border border-cyan-400/40 px-5 py-2 text-sm font-semibold text-cyan-300 hover:bg-cyan-400/10"
+          >
+            Choose Another Simulation
+          </button>
+
+        </div>
+      )}
+
+    </div>
+  )}
+
+</section>
+
+
+ {/* Password Strength Checker */}
+  <section className="mx-5 mt-6 rounded-2xl border border-purple-400/20 bg-[#0c1424] p-6 md:mx-8">
   <div className="mb-5 flex items-center gap-3">
     <div className="rounded-xl bg-purple-400/10 p-3 text-purple-300">
       <LockKeyhole size={25} />
