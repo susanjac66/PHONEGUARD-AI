@@ -16,6 +16,9 @@ from .simulation_lab import (
     evaluate_simulation
 )
 
+from .ai_assistant import ask_ai_assistant
+from rest_framework.exceptions import APIException
+
 @api_view(['GET'])
 def health_check(request):
 
@@ -245,3 +248,31 @@ def submit_simulation_answer(request):
             status=status.HTTP_400_BAD_REQUEST
         )
 
+
+@api_view(['POST'])
+def ai_chat(request):
+    message = request.data.get('message', '')
+    scan_context = request.data.get('scan_context')
+
+    try:
+        result = ask_ai_assistant(
+            message,
+            scan_context
+        )
+
+        return Response(
+            result,
+            status=status.HTTP_200_OK
+        )
+
+    except ValueError as error:
+        return Response(
+            {"error": str(error)},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    except RuntimeError as error:
+        return Response(
+            {"error": str(error)},
+            status=status.HTTP_503_SERVICE_UNAVAILABLE
+        )

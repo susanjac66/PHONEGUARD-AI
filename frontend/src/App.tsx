@@ -1,4 +1,4 @@
-ï»¿
+
 import {
   Shield,
   LayoutDashboard,
@@ -15,6 +15,9 @@ import {
   Zap,
   ArrowUpRight,
   Menu,
+  Bot,
+  Send,
+  Sparkles,
 } from 'lucide-react'
 
 import api from './api/api'
@@ -145,6 +148,21 @@ const [selectedAnswer, setSelectedAnswer] = useState('')
 const [simulationResult, setSimulationResult] = useState<any>(null)
 const [simulationError, setSimulationError] = useState('')
 const [simulationLoading, setSimulationLoading] = useState(false)
+
+// AI Assistant States
+const [aiMessage, setAiMessage] = useState('')
+
+const [aiMessages, setAiMessages] = useState<any[]>([
+  {
+    role: 'assistant',
+    content:
+      'Hello! I am PHONEGUARD AI. I can help you understand security threats, explain scan results, and provide cybersecurity recommendations. How can I help you today?',
+  },
+])
+
+const [aiLoading, setAiLoading] = useState(false)
+
+const [aiError, setAiError] = useState('')
 
 const checkDataBreach = async () => {
   if (!breachEmail.trim()) {
@@ -438,6 +456,59 @@ const checkPasswordStrength = () => {
         setBackendStatus('Offline')
       })
   }, [])
+
+  // ==========================================
+  // PHONEGUARD AI - MESSAGE SENDING FUNCTION
+  // ==========================================
+
+const sendAiMessage = async () => {
+  const message = aiMessage.trim()
+
+  if (!message || aiLoading) return
+
+  setAiMessages((previous) => [
+    ...previous,
+    {
+      role: 'user',
+      content: message,
+    },
+  ])
+
+  setAiMessage('')
+  setAiLoading(true)
+  setAiError('')
+
+  try {
+    const response = await api.post('ai-assistant/', {
+      message,
+      scan_context: {
+        phishing: phishingResult,
+        permissions: permissionResult,
+        anomaly: anomalyResult,
+        password: passwordResult,
+        breach: breachResult,
+        wifi: wifiResult,
+        overall_risk: riskResult,
+        threat_alerts: threatAlerts,
+      },
+    })
+
+    setAiMessages((previous) => [
+      ...previous,
+      {
+        role: 'assistant',
+        content: response.data.response,
+      },
+    ])
+  } catch (error: any) {
+    setAiError(
+      error.response?.data?.error ||
+        'Unable to contact PHONEGUARD AI. Please check that Ollama is running.',
+    )
+  } finally {
+    setAiLoading(false)
+  }
+}
   return (
     <div className="min-h-screen bg-[#080b14] text-slate-100">
       <div className="flex min-h-screen">
@@ -474,6 +545,11 @@ const checkPasswordStrength = () => {
             <a href="#network" className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-white/5 hover:text-white">
               <Wifi size={19} />
               <span className="text-sm">Network Security</span>
+            </a>
+            <a href="#ai-assistant" className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-400 transition hover:bg-violet-400/10 hover:text-violet-300">
+              <Bot size={19} />
+              <span className="text-sm">AI Security Assistant</span>
+              <Sparkles size={14} className="ml-auto text-violet-400" />
             </a>
           </nav>
 
@@ -714,7 +790,7 @@ const checkPasswordStrength = () => {
 
 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
   <label className="text-sm text-slate-300">
-    Login Hour (0â€“23)
+    Login Hour (0–23)
     <input
       type="number"
       min="0"
@@ -912,7 +988,7 @@ const checkPasswordStrength = () => {
           {riskResult.observations.map(
             (item: string, index: number) => (
               <li key={index} className="text-sm text-slate-400">
-                â€¢ {item}
+                • {item}
               </li>
             )
           )}
@@ -932,7 +1008,7 @@ const checkPasswordStrength = () => {
           {riskResult.recommendations.map(
             (item: string, index: number) => (
               <li key={index} className="text-sm text-slate-400">
-                â€¢ {item}
+                • {item}
               </li>
             )
           )}
@@ -1175,7 +1251,7 @@ const checkPasswordStrength = () => {
           <p className="mt-4 text-sm font-semibold text-cyan-300">
             {selectedScenario?.id === scenario.id
               ? 'Scenario Selected'
-              : 'Start Simulation â†’'}
+              : 'Start Simulation ?'}
           </p>
         </button>
       ))}
@@ -1410,7 +1486,7 @@ const checkPasswordStrength = () => {
         <ul className="mt-3 space-y-2">
           {passwordResult.suggestions.map((suggestion, index) => (
             <li key={index} className="text-sm text-slate-400">
-              â€¢ {suggestion}
+              • {suggestion}
             </li>
           ))}
         </ul>
@@ -1874,6 +1950,156 @@ const checkPasswordStrength = () => {
               </div>
             </section>
 
+            {/* ====================================== */}
+{/* PHONEGUARD AI - SECURITY CHAT ASSISTANT */}
+{/* ====================================== */}
+
+<section id="ai-assistant" className="scroll-mt-8">
+
+  <div className="mb-5">
+    <p className="text-xs font-semibold uppercase tracking-widest text-violet-400">
+      LOCAL ARTIFICIAL INTELLIGENCE
+    </p>
+
+    <h2 className="mt-2 text-2xl font-bold">
+      PHONEGUARD <span className="text-violet-400">AI Assistant</span>
+    </h2>
+
+    <p className="mt-2 text-sm text-slate-400">
+      Your intelligent cybersecurity companion powered by local AI.
+    </p>
+  </div>
+
+  <div className="overflow-hidden rounded-2xl border border-violet-400/20 bg-gradient-to-br from-[#11142a] via-[#0c1424] to-[#17152d] shadow-[0_0_35px_rgba(180,92,255,0.07)]">
+
+    {/* Assistant Header */}
+
+    <div className="flex items-center justify-between border-b border-white/10 p-5">
+
+      <div className="flex items-center gap-3">
+
+        <div className="rounded-xl bg-violet-400/10 p-3 text-violet-300">
+          <Bot size={25} />
+        </div>
+
+        <div>
+          <h3 className="font-semibold text-white">
+            PHONEGUARD AI
+          </h3>
+
+          <p className="mt-1 flex items-center gap-2 text-xs text-emerald-400">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400"></span>
+            Local AI Assistant
+          </p>
+        </div>
+
+      </div>
+
+      <div className="hidden items-center gap-2 rounded-full border border-violet-400/20 bg-violet-400/10 px-3 py-2 text-xs text-violet-300 sm:flex">
+        <Sparkles size={14} />
+        LLAMA 3.2
+      </div>
+
+    </div>
+
+    {/* Chat Messages */}
+
+    <div className="max-h-[420px] min-h-[250px] space-y-4 overflow-y-auto p-5">
+
+      {aiMessages.map((message, index) => (
+
+        <div
+          key={index}
+          className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+        >
+
+          <div
+            className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-6 ${
+              message.role === 'user'
+                ? 'rounded-br-sm border border-cyan-400/20 bg-cyan-400/10 text-cyan-100'
+                : 'rounded-bl-sm border border-violet-400/20 bg-violet-400/10 text-slate-200'
+            }`}
+          >
+
+            {message.role === 'assistant' && (
+              <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-violet-300">
+                <Bot size={14} />
+                PHONEGUARD AI
+              </p>
+            )}
+
+            <p className="whitespace-pre-wrap">
+              {message.content}
+            </p>
+
+          </div>
+
+        </div>
+
+      ))}
+
+      {aiLoading && (
+        <div className="flex justify-start">
+          <div className="flex items-center gap-3 rounded-2xl border border-violet-400/20 bg-violet-400/10 px-4 py-3 text-sm text-violet-300">
+            <Sparkles size={16} className="animate-pulse" />
+            PHONEGUARD AI is thinking...
+          </div>
+        </div>
+      )}
+
+    </div>
+
+    {/* Error Message */}
+
+    {aiError && (
+      <div className="mx-5 mb-3 rounded-xl border border-red-400/20 bg-red-400/10 px-4 py-3 text-sm text-red-300">
+        {aiError}
+      </div>
+    )}
+
+    {/* Message Input */}
+
+    <div className="border-t border-white/10 bg-black/10 p-4">
+
+      <form
+        className="flex items-center gap-3"
+        onSubmit={(event) => {
+          event.preventDefault()
+          sendAiMessage()
+        }}
+      >
+
+        <input
+          type="text"
+          value={aiMessage}
+          onChange={(event) => setAiMessage(event.target.value)}
+          placeholder="Ask PHONEGUARD AI about cybersecurity..."
+          maxLength={2000}
+          className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#080b14] px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-violet-400/50 focus:ring-2 focus:ring-violet-400/10"
+          disabled={aiLoading}
+        />
+
+        <button
+          type="submit"
+          disabled={!aiMessage.trim() || aiLoading}
+          className="flex shrink-0 items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-4 py-3 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <Send size={17} />
+          <span className="hidden sm:inline">Send</span>
+        </button>
+
+      </form>
+
+      <p className="mt-3 text-center text-xs text-slate-500">
+        Powered by Ollama · Llama 3.2 · Local AI inference
+      </p>
+
+    </div>
+
+  </div>
+
+</section>
+
             <section id="activity" className="rounded-2xl border border-white/10 bg-[#101726] p-6">
               <div className="mb-6 flex items-center justify-between">
                 <div>
@@ -1902,7 +2128,7 @@ const checkPasswordStrength = () => {
             </section>
 
             <footer className="border-t border-white/10 py-5 text-center text-xs text-slate-500">
-              PHONEGUARD AI Â· Intelligent Smartphone Security and Privacy Protection
+              PHONEGUARD AI · Intelligent Smartphone Security and Privacy Protection
             </footer>
           </div>
         </main>

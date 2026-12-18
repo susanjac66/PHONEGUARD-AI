@@ -53,5 +53,9 @@ urlpatterns = [
     views.submit_simulation_answer,
     name='submit_simulation_answer'
    ),
-
+   path(
+    'ai-assistant/',
+    views.ai_chat,
+    name='ai_assistant'
+   ),
 ]
