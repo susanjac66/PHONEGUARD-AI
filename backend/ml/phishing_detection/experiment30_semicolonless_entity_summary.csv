@@ -1,0 +1,28 @@
+section,metric,value
+Overall,Total semicolonless URL records,4
+Overall,Total semicolonless entity references,9
+Overall,Total semicolon-terminated entity references,0
+Overall,URLs with unchanged classifications,4
+Overall,URLs with changed classifications,0
+Overall,URLs with feature changes,4
+Overall,Average absolute phishing-score change (percentage points),0.7125
+Overall,Average signed phishing-score change (percentage points),0.7125
+Overall,Maximum absolute phishing-score change (percentage points),1.0
+Overall,Decoded URL matches Experiment 29,4
+Feature analysis,url_length,changed_records=4/4; mean_signed_difference=-6.5000; mean_absolute_difference=6.5000; minimum_difference=-9.0000; maximum_difference=-2.0000
+Feature analysis,hostname_length,changed_records=0/4; mean_signed_difference=0.0000; mean_absolute_difference=0.0000; minimum_difference=0.0000; maximum_difference=0.0000
+Feature analysis,path_length,changed_records=0/4; mean_signed_difference=0.0000; mean_absolute_difference=0.0000; minimum_difference=0.0000; maximum_difference=0.0000
+Feature analysis,query_length,changed_records=4/4; mean_signed_difference=-6.5000; mean_absolute_difference=6.5000; minimum_difference=-9.0000; maximum_difference=-2.0000
+Feature analysis,dot_count,changed_records=0/4; mean_signed_difference=0.0000; mean_absolute_difference=0.0000; minimum_difference=0.0000; maximum_difference=0.0000
+Feature analysis,hyphen_count,changed_records=0/4; mean_signed_difference=0.0000; mean_absolute_difference=0.0000; minimum_difference=0.0000; maximum_difference=0.0000
+Feature analysis,at_count,changed_records=0/4; mean_signed_difference=0.0000; mean_absolute_difference=0.0000; minimum_difference=0.0000; maximum_difference=0.0000
+Feature analysis,question_count,changed_records=0/4; mean_signed_difference=0.0000; mean_absolute_difference=0.0000; minimum_difference=0.0000; maximum_difference=0.0000
+Feature analysis,equal_count,changed_records=0/4; mean_signed_difference=0.0000; mean_absolute_difference=0.0000; minimum_difference=0.0000; maximum_difference=0.0000
+Feature analysis,ampersand_count,changed_records=1/4; mean_signed_difference=-0.2500; mean_absolute_difference=0.2500; minimum_difference=-1.0000; maximum_difference=0.0000
+Feature analysis,underscore_count,changed_records=0/4; mean_signed_difference=0.0000; mean_absolute_difference=0.0000; minimum_difference=0.0000; maximum_difference=0.0000
+Feature analysis,percent_count,changed_records=0/4; mean_signed_difference=0.0000; mean_absolute_difference=0.0000; minimum_difference=0.0000; maximum_difference=0.0000
+Feature analysis,digit_count,changed_records=0/4; mean_signed_difference=0.0000; mean_absolute_difference=0.0000; minimum_difference=0.0000; maximum_difference=0.0000
+Feature analysis,subdomain_count,changed_records=0/4; mean_signed_difference=0.0000; mean_absolute_difference=0.0000; minimum_difference=0.0000; maximum_difference=0.0000
+Feature analysis,https_used,changed_records=0/4; mean_signed_difference=0.0000; mean_absolute_difference=0.0000; minimum_difference=0.0000; maximum_difference=0.0000
+Feature analysis,ip_address_used,changed_records=0/4; mean_signed_difference=0.0000; mean_absolute_difference=0.0000; minimum_difference=0.0000; maximum_difference=0.0000
+Feature analysis,suspicious_word_count,changed_records=0/4; mean_signed_difference=0.0000; mean_absolute_difference=0.0000; minimum_difference=0.0000; maximum_difference=0.0000

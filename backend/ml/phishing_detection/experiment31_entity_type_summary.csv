@@ -1,0 +1,4 @@
+entity_group,records,semicolonless_refs,terminated_refs,mean_abs_score_change,median_abs_score_change,max_abs_score_change,class_changes,feature_changes
+Neither,1317,0,0,0.0,0.0,0.0,0,0
+Semicolon-terminated only,1544,0,3433,0.31224093264248776,0.0,22.069999999999993,0,1544
+Semicolonless only,4,9,0,0.7124999999999986,0.9249999999999972,1.0,0,4

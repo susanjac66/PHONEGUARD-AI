@@ -1,0 +1,9 @@
+measurement,value
+Total records,2865
+Original normalization changes,1548
+Total recognised decoded entities,3442
+Semicolon-terminated entities,3433
+Semicolonless entities,9
+URLs with decoded entities,1548
+Decoded URL mismatches,0
+Changed URLs without recognised entities,0

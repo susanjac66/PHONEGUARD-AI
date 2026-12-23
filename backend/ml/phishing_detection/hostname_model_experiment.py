@@ -131,7 +131,7 @@ evaluate(
 
 
 # ------------------------------------------------
-# TEST 2: Hostname-based split
+# TEST 2: Registered-domain-based split
 # ------------------------------------------------
 
 splitter = GroupShuffleSplit(
@@ -147,7 +147,7 @@ train_idx, test_idx = next(
 y_train = y.iloc[train_idx]
 y_test = y.iloc[test_idx]
 
-print("\nHOSTNAME SPLIT CLASS DISTRIBUTION")
+print("\nREGISTERED-DOMAIN SPLIT CLASS DISTRIBUTION")
 print("Training:")
 print(y_train.value_counts().to_string())
 print("Testing:")
@@ -156,7 +156,7 @@ print(y_test.value_counts().to_string())
 if y_train.nunique() < 2 or y_test.nunique() < 2:
     raise ValueError("Hostname split must contain both classes.")
 
-print("\nHOSTNAME SPLIT COMPARISON")
+print("\nREGISTERED-DOMAIN SPLIT COMPARISON")
 
 evaluate(
     "MODEL A - ORIGINAL 17 FEATURES",
@@ -174,5 +174,5 @@ evaluate(
     y_test
 )
 
-print("\nHOSTNAME EXPERIMENT COMPLETED.")
+print("\nREGISTERED-DOMAIN EXPERIMENT COMPLETED.")
 print("Production model was not changed.")

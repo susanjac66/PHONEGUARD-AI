@@ -8,6 +8,7 @@ from ml.phishing_detection.hostname_features import extract_domain
 
 from sklearn.model_selection import GroupShuffleSplit
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import confusion_matrix
 
 
 # Load dataset
@@ -22,7 +23,7 @@ X = pd.DataFrame(
 )
 
 
-# Group URLs by registered domain
+# Identify registered domains
 def get_registered_domain(url):
     url = str(url).strip()
 
@@ -42,25 +43,35 @@ def get_registered_domain(url):
 groups = df["url"].apply(get_registered_domain)
 
 
-# Reproduce the same registered-domain split
-splitter = GroupShuffleSplit(
+# Reproduce the exact three-way split
+first_split = GroupShuffleSplit(
     n_splits=1,
     test_size=0.20,
     random_state=42
 )
 
-train_idx, test_idx = next(
-    splitter.split(X, y, groups=groups)
+train_val_idx, test_idx = next(
+    first_split.split(X, y, groups=groups)
 )
 
-X_train = X.iloc[train_idx]
-X_test = X.iloc[test_idx]
+second_split = GroupShuffleSplit(
+    n_splits=1,
+    test_size=0.25,
+    random_state=43
+)
 
-y_train = y.iloc[train_idx]
-y_test = y.iloc[test_idx]
+train_local_idx, val_local_idx = next(
+    second_split.split(
+        X.iloc[train_val_idx],
+        y.iloc[train_val_idx],
+        groups=groups.iloc[train_val_idx]
+    )
+)
+
+train_idx = train_val_idx[train_local_idx]
 
 
-# Train the original model configuration
+# Train original model configuration
 model = RandomForestClassifier(
     n_estimators=100,
     max_depth=20,
@@ -69,25 +80,29 @@ model = RandomForestClassifier(
     n_jobs=2
 )
 
-model.fit(X_train, y_train)
+model.fit(X.iloc[train_idx], y.iloc[train_idx])
 
 
-# Make predictions
-predictions = model.predict(X_test)
-probabilities = model.predict_proba(X_test)
+# Predict on the final unseen-domain test set
+test_probabilities = model.predict_proba(
+    X.iloc[test_idx]
+)[:, list(model.classes_).index(1)]
 
-phishing_index = list(model.classes_).index(1)
-phishing_probabilities = probabilities[:, phishing_index]
+threshold = 0.50
+
+predictions = (test_probabilities >= threshold).astype(int)
+
+
+# Prepare results
+results = pd.DataFrame({
+    "url": df["url"].iloc[test_idx].values,
+    "actual": y.iloc[test_idx].values,
+    "predicted": predictions,
+    "phishing_probability": test_probabilities
+})
 
 
 # Identify false negatives
-results = pd.DataFrame({
-    "url": df["url"].iloc[test_idx].values,
-    "actual": y_test.values,
-    "predicted": predictions,
-    "phishing_probability": phishing_probabilities
-})
-
 false_negatives = results[
     (results["actual"] == 1) &
     (results["predicted"] == 0)
@@ -99,9 +114,31 @@ false_negatives = false_negatives.sort_values(
 )
 
 
-# Display results
+# Identify false positives
+false_positives = results[
+    (results["actual"] == 0) &
+    (results["predicted"] == 1)
+].copy()
+
+
+# Confusion matrix
+tn, fp, fn, tp = confusion_matrix(
+    results["actual"],
+    results["predicted"],
+    labels=[0, 1]
+).ravel()
+
+
+print("\nFINAL TEST CONFUSION MATRIX")
+print("=" * 55)
+print(f"True Negatives:  {tn}")
+print(f"False Positives: {fp}")
+print(f"False Negatives: {fn}")
+print(f"True Positives:  {tp}")
+
+
 print("\nFALSE-NEGATIVE ANALYSIS")
-print("=" * 60)
+print("=" * 55)
 
 print(f"Total test URLs: {len(results)}")
 print(f"Actual phishing URLs: {(results['actual'] == 1).sum()}")
@@ -112,8 +149,9 @@ print(
     f"{len(false_negatives) / max((results['actual'] == 1).sum(), 1) * 100:.2f}%"
 )
 
-print("\n20 FALSE-NEGATIVE EXAMPLES")
-print("=" * 60)
+
+print("\n20 MOST CONFIDENTLY MISSED PHISHING URLS")
+print("=" * 55)
 
 if false_negatives.empty:
     print("No false negatives found.")
@@ -124,6 +162,12 @@ else:
             "Phishing probability:",
             f"{row['phishing_probability'] * 100:.2f}%"
         )
+
+
+print("\nFALSE POSITIVE SUMMARY")
+print("=" * 55)
+print(f"Legitimate URLs incorrectly flagged: {len(false_positives)}")
+
 
 print("\nANALYSIS COMPLETED.")
 print("Production model was not changed.")
